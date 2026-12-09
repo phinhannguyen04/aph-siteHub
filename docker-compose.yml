@@ -38,15 +38,20 @@ services:
   frontend:
     build:
       context: .
-      dockerfile: src/APH.SiteHub.Ui/Dockerfile
+      dockerfile: src/APH.SiteHub.Gateway/Dockerfile
+    environment:
+      BACKEND_URL: http://backend:3000
+      # Ship logs/traces/metrics to the dashboard service below (see ServiceDefaults).
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://dashboard:18889
+      OTEL_SERVICE_NAME: sitehub-gateway
     ports:
       - '8111:3000'
     depends_on:
       backend:
         condition: service_healthy
     healthcheck:
-      # /health is proxied by nginx to the backend's database-backed probe.
-      test: ['CMD', 'wget', '-q', '-O', '/dev/null', 'http://127.0.0.1:3000/health']
+      # /health is proxied by YARP to the backend's database-backed probe.
+      test: ['CMD', 'curl', '--fail', '--silent', 'http://127.0.0.1:3000/health']
       interval: 10s
       timeout: 5s
       retries: 5

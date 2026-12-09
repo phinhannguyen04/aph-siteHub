@@ -1,13 +1,54 @@
-import { Field as BaseField } from '@base-ui/react/field'
-import { FieldMessages } from './field-messages'
-import { cx } from './utils'
+import { cva } from 'class-variance-authority'
+import { cn } from '@/lib/utils'
 
-export function Field({ label, error, helperText, className, ...props }) {
+const fieldVariants = cva(
+  'group/field flex w-full min-w-0 gap-0.5 data-[invalid=true]:text-destructive',
+  {
+    variants: {
+      orientation: {
+        vertical: 'flex-col *:w-full [&>.sr-only]:w-auto',
+        horizontal: 'flex-row items-center',
+      },
+    },
+    defaultVariants: { orientation: 'vertical' },
+  },
+)
+
+function Field({ className, orientation = 'vertical', ...props }) {
   return (
-    <BaseField.Root invalid={!!error} className={cx('field', className)}>
-      <BaseField.Label className="label">{label}</BaseField.Label>
-      <BaseField.Control className="input" {...props} />
-      <FieldMessages error={error} helperText={helperText} />
-    </BaseField.Root>
+    // biome-ignore lint/a11y/useSemanticElements: shadcn Field is a generic group; fieldset would add browser chrome.
+    <div
+      role="group"
+      data-slot="field"
+      data-orientation={orientation}
+      className={cn(fieldVariants({ orientation }), className)}
+      {...props}
+    />
   )
 }
+
+function FieldDescription({ className, ...props }) {
+  return (
+    <p
+      data-slot="field-description"
+      className={cn('text-xs text-[var(--text-subtle)]', className)}
+      {...props}
+    />
+  )
+}
+
+function FieldError({ className, children, ...props }) {
+  if (!children) return null
+  return (
+    <div
+      role="alert"
+      data-slot="field-error"
+      className={cn('text-xs text-destructive', className)}
+      {...props}
+    >
+      {children}
+    </div>
+  )
+}
+
+export { Field, FieldDescription, FieldError }

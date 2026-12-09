@@ -1,58 +1,61 @@
-import { Dialog } from '@base-ui/react/dialog'
 import { X } from 'lucide-react'
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { c } from '@/lib/copy'
-import { Button } from './button'
-import { cx } from './utils'
+import { Button } from './app-button'
 
 /**
- * Base UI Dialog. `variant="drawer"` slides in from the end edge. Nest child dialogs (for example a
- * quick "new tag" form) inside `children` so Base UI stacks them correctly. Pass no `onClose` to
- * make the dialog undismissable while a write is pending.
+ * shadcn Dialog. `variant="wide"` widens it and `variant="drawer"` slides it in from the end edge.
+ * Nest child dialogs (for example a quick "new tag" form) inside `children` so Radix stacks them
+ * correctly. Pass no `onClose` to make the dialog undismissable while a write is pending.
  */
 export function Modal({ title, onClose, onSubmit, actions, children, variant }) {
   const content = (
     <>
-      <div className="dialog-head">
-        <Dialog.Title className="dialog-title">{title}</Dialog.Title>
+      <DialogHeader>
+        <DialogTitle>{title}</DialogTitle>
         {onClose && (
-          <Dialog.Close render={<Button variant="ghost" size="sm" icon aria-label={c.close} />}>
-            <X size={16} />
-          </Dialog.Close>
+          <DialogClose asChild>
+            <Button variant="ghost" size="sm" icon aria-label={c.close}>
+              <X size={16} />
+            </Button>
+          </DialogClose>
         )}
-      </div>
-      <div className="dialog-body">{children}</div>
-      {actions && <div className="dialog-foot">{actions}</div>}
+      </DialogHeader>
+      <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4">{children}</div>
+      {actions && <DialogFooter>{actions}</DialogFooter>}
     </>
   )
   return (
-    <Dialog.Root
+    <Dialog
       open
       onOpenChange={(open) => {
         if (!open) onClose?.()
       }}
     >
-      <Dialog.Portal>
-        <Dialog.Backdrop className="backdrop" />
-        <Dialog.Viewport className={cx('viewport', variant)}>
-          <Dialog.Popup className={cx('dialog', variant)}>
-            {onSubmit ? (
-              <form
-                className="dialog-form"
-                noValidate
-                onSubmit={(e) => {
-                  // Portalled child dialogs bubble React events through this form.
-                  e.stopPropagation()
-                  onSubmit(e)
-                }}
-              >
-                {content}
-              </form>
-            ) : (
-              <div className="dialog-form">{content}</div>
-            )}
-          </Dialog.Popup>
-        </Dialog.Viewport>
-      </Dialog.Portal>
-    </Dialog.Root>
+      <DialogContent variant={variant}>
+        {onSubmit ? (
+          <form
+            className="flex min-h-0 flex-1 flex-col"
+            noValidate
+            onSubmit={(e) => {
+              // Portalled child dialogs bubble React events through this form.
+              e.stopPropagation()
+              onSubmit(e)
+            }}
+          >
+            {content}
+          </form>
+        ) : (
+          <div className="flex min-h-0 flex-1 flex-col">{content}</div>
+        )}
+      </DialogContent>
+    </Dialog>
   )
 }

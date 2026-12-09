@@ -30,3 +30,4 @@ coverage/
 **/bin/
 **/obj/
 TestResults/
+src/APH.SiteHub.Gateway/wwwroot/
