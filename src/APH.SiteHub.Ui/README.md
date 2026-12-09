@@ -17,7 +17,7 @@ Open `http://localhost:8111`. Start the ASP.NET Core backend separately using th
 | `API_PORT`               | `3000`                                 | Default backend port when no target is specified                   |
 | `SITEHUB_LAN_HOST`       | unset                                  | Extra hostname the Vite dev server accepts (LAN access)            |
 
-`vite build` emits static files to `dist/`. In development and `vite preview`, `vite.config.js` proxies `/api` and `/health` to the backend. The production image (`Dockerfile`) serves `dist/` with nginx and proxies the same two paths to `http://backend:3000` (see `nginx.conf`), so the browser only ever talks to one origin.
+`vite build` emits static files to `dist/`. In development and `vite preview`, `vite.config.js` proxies `/api` and `/health` to the backend. The production image (`src/APH.SiteHub.Gateway/Dockerfile`) serves `dist/` from the YARP gateway (an ASP.NET Core app) and proxies the same two paths to `http://backend:3000` (see `GatewayExtensions.cs`), so the browser only ever talks to one origin.
 
 There is no sign-in: every API call is a plain same-origin `fetch`. Anyone who can reach the UI can read and change all data, so run it only on a trusted network or put it behind your own access control. Theme preference is the only `localStorage` state.
 

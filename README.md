@@ -12,7 +12,8 @@ src/
   APH.SiteHub.Api/             Endpoints/, Contracts/, Middleware/, ErrorHandling/ Commands/ and Http/
   APH.SiteHub.ServiceDefaults/ Shared .NET Aspire defaults: OpenTelemetry, service discovery, HTTP resilience, /alive
   APH.SiteHub.AppHost/         .NET Aspire orchestration for local development (Postgres, migration, API, UI, dashboard)
-src/APH.SiteHub.Ui/           React (JavaScript) + React Router application (Vite, Biome); same-origin /api proxy via the Vite dev server and nginx
+  APH.SiteHub.Gateway/         YARP reverse proxy and static host for the built UI (production entry point: serves wwwroot, forwards /api and /health)
+src/APH.SiteHub.Ui/           React (JavaScript) + React Router application (Vite, Biome); same-origin /api proxy via the Vite dev server (development) and the YARP gateway (production)
 tests/APH.SiteHub.Tests/       xUnit, security interoperability fixtures and PostgreSQL API tests
 scripts/backend.ts            Pass workspace .env to .NET development/maintenance commands
 APH.SiteHub.sln
@@ -114,7 +115,7 @@ Website filters support `page` (1–1,000,000), `pageSize` (1–48, default 12),
 
 ## Docker deployment
 
-Compose runs the `postgres` service (volume `postgres_data`, user/password/database from `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_DB`) and publishes the UI on port `8111`. The UI container (static build served by nginx, container port 3000, published as 8111) forwards `/api` and `/health` to the .NET backend on port 3000. The API uses a multi-stage .NET build, a non-root runtime user and a database-backed health probe.
+Compose runs the `postgres` service (volume `postgres_data`, user/password/database from `POSTGRES_USER`, `POSTGRES_PASSWORD` and `POSTGRES_DB`) and publishes the UI on port `8111`. The UI container (`src/APH.SiteHub.Gateway`: the static build served by an ASP.NET Core app with YARP, container port 3000, published as 8111) forwards `/api` and `/health` to the .NET backend on port 3000 (`BACKEND_URL`, default `http://backend:3000`). The API uses a multi-stage .NET build, a non-root runtime user and a database-backed health probe.
 
 ```bash
 docker compose build backend frontend
