@@ -70,6 +70,9 @@ public static class GatewayExtensions
                 }
             },
         });
+        // Routing must run after the static files: they are skipped once an endpoint (here the fallback)
+        // has matched, which would answer /logo.png with index.html.
+        app.UseRouting();
         app.MapReverseProxy();
         // Client-side routing: every other path serves the app shell. A missing asset is a real 404.
         app.MapFallbackToFile(
