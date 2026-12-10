@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { Toaster as Sonner } from 'sonner'
 
-// Follows the app theme (`data-theme` on <html>, set by lib/theme.js) instead of next-themes.
+// Follows the app theme (`data-theme` on <html>, set by stores/theme-store.js) instead of next-themes.
 function subscribe(callback) {
   const observer = new MutationObserver(callback)
   observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })

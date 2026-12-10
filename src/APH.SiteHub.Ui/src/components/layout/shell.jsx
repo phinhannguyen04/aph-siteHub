@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import { Button } from '@/components/ui'
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
@@ -9,8 +9,8 @@ import { useMobile } from '@/hooks/use-mobile'
 import { query } from '@/lib/api'
 import { c } from '@/lib/copy'
 import { cn } from '@/lib/utils'
+import { useLayoutStore } from '@/stores/layout-store'
 import { SidebarBody, sidebarClass } from './sidebar-body'
-import { readCollapsed, SIDEBAR_KEY } from './sidebar-state'
 
 function pageTitle(pathname) {
   if (pathname === '/') return c.websites
@@ -20,23 +20,18 @@ function pageTitle(pathname) {
 
 export function Shell() {
   const mobile = useMobile()
-  const [collapsed, setCollapsed] = useState(readCollapsed)
-  const [drawer, setDrawer] = useState(false)
-  const [tags, setTags] = useState(false)
+  const collapsed = useLayoutStore((s) => s.collapsed)
+  const toggleCollapsed = useLayoutStore((s) => s.toggleCollapsed)
+  const drawer = useLayoutStore((s) => s.drawerOpen)
+  const setDrawer = useLayoutStore((s) => s.setDrawerOpen)
+  const tags = useLayoutStore((s) => s.tagsOpen)
+  const setTags = useLayoutStore((s) => s.setTagsOpen)
   const { pathname } = useLocation()
   const count = useQuery({ queryKey: ['count'], queryFn: () => query('/api/websites/count') })
 
   const toggle = () => {
-    if (mobile) {
-      setDrawer((open) => !open)
-      return
-    }
-    setCollapsed((value) => {
-      try {
-        localStorage.setItem(SIDEBAR_KEY, value ? 'expanded' : 'collapsed')
-      } catch {}
-      return !value
-    })
+    if (mobile) setDrawer(!drawer)
+    else toggleCollapsed()
   }
   // Ctrl/Cmd + B toggles the sidebar, like most editors.
   useEffect(() => {
@@ -57,7 +52,6 @@ export function Shell() {
     <SidebarBody
       collapsed={!mobile && collapsed}
       count={count.data?.count}
-      onTags={() => setTags(true)}
       onNavigate={onNavigate}
     />
   )

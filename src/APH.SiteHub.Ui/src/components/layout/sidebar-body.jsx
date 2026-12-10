@@ -3,8 +3,9 @@ import { NavLink } from 'react-router'
 import { Badge, Button, Hint } from '@/components/ui'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { c } from '@/lib/copy'
-import { useThemeMode } from '@/lib/theme'
 import { cn } from '@/lib/utils'
+import { useLayoutStore } from '@/stores/layout-store'
+import { useThemeStore } from '@/stores/theme-store'
 
 const themes = [
   ['light', Sun, c.light],
@@ -16,8 +17,10 @@ const themes = [
 export const sidebarClass =
   'sticky top-0 flex h-dvh flex-col gap-2 overflow-x-hidden overflow-y-auto border-r border-border bg-secondary p-2'
 
-export function SidebarBody({ collapsed, count, onTags, onNavigate }) {
-  const { mode, setMode } = useThemeMode()
+export function SidebarBody({ collapsed, count, onNavigate }) {
+  const mode = useThemeStore((s) => s.mode)
+  const setMode = useThemeStore((s) => s.setMode)
+  const setTagsOpen = useLayoutStore((s) => s.setTagsOpen)
   const current = themes.find(([value]) => value === mode) ?? themes[2]
   const CurrentIcon = current[1]
   const navItem = cn(
@@ -88,7 +91,7 @@ export function SidebarBody({ collapsed, count, onTags, onNavigate }) {
             aria-label={collapsed ? c.tags : undefined}
             onClick={() => {
               onNavigate?.()
-              onTags()
+              setTagsOpen(true)
             }}
           >
             <Tags size={16} aria-hidden />

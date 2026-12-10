@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { create } from 'zustand'
 
 export const THEME_KEY = 'sitehub-theme'
 const modes = ['light', 'dark', 'system']
@@ -21,21 +21,18 @@ function applyMode(mode) {
   root.style.colorScheme = dark ? 'dark' : 'light'
 }
 
-export function useThemeMode() {
-  const [mode, setState] = useState(readMode)
-  useEffect(() => {
-    applyMode(mode)
-    if (mode !== 'system') return
-    const media = matchMedia('(prefers-color-scheme: dark)')
-    const listener = () => applyMode('system')
-    media.addEventListener('change', listener)
-    return () => media.removeEventListener('change', listener)
-  }, [mode])
-  const setMode = (next) => {
+export const useThemeStore = create((set) => ({
+  mode: readMode(),
+  setMode: (mode) => {
     try {
-      localStorage.setItem(THEME_KEY, next)
+      localStorage.setItem(THEME_KEY, mode)
     } catch {}
-    setState(next)
-  }
-  return { mode, setMode }
-}
+    applyMode(mode)
+    set({ mode })
+  },
+}))
+
+applyMode(useThemeStore.getState().mode)
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+  if (useThemeStore.getState().mode === 'system') applyMode('system')
+})
