@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
 
 export const THEME_KEY = 'sitehub-theme'
 const modes = ['light', 'dark', 'system']
@@ -21,18 +22,25 @@ function applyMode(mode) {
   root.style.colorScheme = dark ? 'dark' : 'light'
 }
 
-export const useThemeStore = create((set) => ({
-  mode: readMode(),
-  setMode: (mode) => {
-    try {
-      localStorage.setItem(THEME_KEY, mode)
-    } catch {}
-    applyMode(mode)
-    set({ mode })
-  },
-}))
+export const useThemeStore = create(
+  persist(
+    (set) => ({
+      mode: readMode(),
+      setMode: (mode) => set({ mode })
+    }),
+    {
+      name: THEME_KEY,
+      partialize: (state) => ({ mode: state.mode}),
+      merge: (saved, current) => ({
+        ...current,
+        mode: modes.includes(saved?.mode) ? saved.mode : current.mode,
+      }),
+    },
+  ),
+)
 
 applyMode(useThemeStore.getState().mode)
+useThemeStore.subscribe((state) => applyMode(state.mode))
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
   if (useThemeStore.getState().mode === 'system') applyMode('system')
 })
